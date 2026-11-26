@@ -1,0 +1,49 @@
+#!/bin/sh
+# Builds a single-page style guide with Asciidoctor and this theme.
+#
+#   build-guide [options] [SOURCE]
+#
+#   SOURCE                 the AsciiDoc file to build (default: README.adoc)
+#   -o, --output DIR       where index.html goes (default: _build/html)
+#   -a, --accent COLOR     the guide's accent color, any CSS color (default: #4f6fd0)
+#   -l, --toclevels N      depth of the table of contents (default: 2)
+#   -s, --strict           fail on Asciidoctor warnings
+set -eu
+
+theme_dir=$(CDPATH='' cd -- "$(dirname -- "$0")/../theme" && pwd)
+
+source=README.adoc
+output=_build/html
+accent='#4f6fd0'
+toclevels=2
+strict=
+
+while [ $# -gt 0 ]; do
+  case $1 in
+    -o|--output) output=$2; shift 2 ;;
+    -a|--accent) accent=$2; shift 2 ;;
+    -l|--toclevels) toclevels=$2; shift 2 ;;
+    -s|--strict) strict=1; shift ;;
+    -h|--help) sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 0 ;;
+    -*) echo "build-guide: unknown option $1" >&2; exit 2 ;;
+    *) source=$1; shift ;;
+  esac
+done
+
+set -- \
+  -a toc=left \
+  -a "toclevels=$toclevels" \
+  -a "stylesdir=$theme_dir" \
+  -a stylesheet=guide.css \
+  -a docinfo=shared \
+  -a "docinfodir=$theme_dir" \
+  -a "guide-accent=$accent" \
+  -a source-highlighter=rouge \
+  -o "$output/index.html"
+
+[ -n "$strict" ] && set -- --failure-level WARN "$@"
+
+asciidoctor "$@" "$source"
+
+# GitHub Pages runs the output through Jekyll unless told otherwise.
+touch "$output/.nojekyll"

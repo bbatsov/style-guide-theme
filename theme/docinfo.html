@@ -1,0 +1,137 @@
+<meta name="color-scheme" content="light dark">
+<style>:root { --brand: {guide-accent}; }</style>
+<script>
+(function () {
+  var root = document.documentElement;
+  var modes = ['system', 'light', 'dark'];
+  var mode = 'system';
+
+  try {
+    mode = localStorage.getItem('guide-theme') || 'system';
+  } catch (e) { /* storage can be unavailable */ }
+  if (modes.indexOf(mode) < 0) mode = 'system';
+
+  function apply() {
+    if (mode === 'system') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', mode);
+  }
+
+  // Applied before the page renders, so a stored choice never flashes.
+  apply();
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var body = document.body;
+    var controls = document.createElement('div');
+    controls.className = 'guide-controls';
+
+    var themeButton = document.createElement('button');
+    themeButton.type = 'button';
+    themeButton.className = 'theme-toggle';
+
+    function labelTheme() {
+      themeButton.textContent = 'Theme: ' + mode;
+    }
+
+    themeButton.addEventListener('click', function () {
+      mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+      apply();
+      labelTheme();
+      try {
+        localStorage.setItem('guide-theme', mode);
+      } catch (e) { /* not persisted, still applied */ }
+    });
+    labelTheme();
+    controls.appendChild(themeButton);
+
+    var toc = document.getElementById('toc');
+    if (toc) {
+      setUpDrawer(toc, controls, body);
+      trackCurrentSection(toc);
+    }
+
+    body.appendChild(controls);
+  });
+
+  function setUpDrawer(toc, controls, body) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'toc-toggle';
+    button.setAttribute('aria-controls', 'toc');
+
+    function setOpen(open) {
+      body.classList.toggle('toc-open', open);
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = open ? 'Close' : 'Contents';
+    }
+
+    button.addEventListener('click', function () {
+      setOpen(!body.classList.contains('toc-open'));
+    });
+    toc.addEventListener('click', function (event) {
+      if (event.target.closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') setOpen(false);
+    });
+
+    setOpen(false);
+    body.classList.add('has-toc-drawer');
+    controls.appendChild(button);
+  }
+
+  // Marks the contents entry for the section being read.
+  function trackCurrentSection(toc) {
+    var links = {};
+    toc.querySelectorAll('a[href^="#"]').forEach(function (link) {
+      links[decodeURIComponent(link.hash.slice(1))] = link;
+    });
+
+    var headings = Array.prototype.filter.call(
+      document.querySelectorAll('#content :is(h2, h3, h4)[id]'),
+      function (heading) { return links[heading.id]; }
+    );
+    if (!headings.length) return;
+
+    var current = null;
+    var scheduled = false;
+
+    function update() {
+      scheduled = false;
+
+      // Last heading above the reading line, found by bisection.
+      var low = 0, high = headings.length - 1, found = -1;
+      while (low <= high) {
+        var middle = (low + high) >> 1;
+        if (headings[middle].getBoundingClientRect().top <= 120) {
+          found = middle;
+          low = middle + 1;
+        } else {
+          high = middle - 1;
+        }
+      }
+
+      var link = found < 0 ? null : links[headings[found].id];
+      if (link === current) return;
+      if (current) current.removeAttribute('aria-current');
+      current = link;
+      if (!link) return;
+
+      link.setAttribute('aria-current', 'location');
+      if (getComputedStyle(toc).position === 'fixed') {
+        var box = link.getBoundingClientRect(), frame = toc.getBoundingClientRect();
+        if (box.top < frame.top + 40 || box.bottom > frame.bottom - 40) {
+          toc.scrollTop += box.top - frame.top - frame.height / 2;
+        }
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!scheduled) {
+        scheduled = true;
+        requestAnimationFrame(update);
+      }
+    }, { passive: true });
+    update();
+  }
+})();
+</script>

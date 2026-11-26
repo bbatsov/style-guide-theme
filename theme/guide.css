@@ -1,0 +1,596 @@
+/*
+ * A stylesheet for single-page style guides rendered by Asciidoctor's HTML5
+ * converter. It replaces the default Asciidoctor stylesheet.
+ *
+ * Colors are defined once with light-dark(), so the whole theme follows
+ * `color-scheme`. That is the system setting by default, and the theme switch
+ * overrides it by setting data-theme on the root element.
+ *
+ * A guide picks its own accent by setting --brand (see docinfo.html).
+ */
+
+@layer reset, tokens, base, layout, components, print;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body, h1, h2, h3, h4, h5, h6, p, pre, blockquote, figure, dl, dd, ol, ul, table, td, th {
+    margin: 0;
+    padding: 0;
+  }
+
+  img, svg { max-inline-size: 100%; block-size: auto; }
+  button { font: inherit; color: inherit; }
+}
+
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+
+    --brand: #4f6fd0;
+
+    --bg: light-dark(#ffffff, #0f1216);
+    --bg-subtle: light-dark(#f5f6f8, #171b21);
+    --bg-inset: light-dark(#eceef1, #20252d);
+    --text: light-dark(#1d2129, #e4e7ec);
+    --text-muted: light-dark(#5b6370, #9aa3b0);
+    --border: light-dark(#dfe2e7, #2b313a);
+    --accent: light-dark(var(--brand), color-mix(in oklch, var(--brand), white 30%));
+    --link: light-dark(color-mix(in oklch, var(--brand), black 25%), color-mix(in oklch, var(--brand), white 50%));
+
+    --note: light-dark(#2f6fde, #6ea3ff);
+    --tip: light-dark(#2c8a3d, #5fc272);
+    --important: light-dark(#8250df, #b392f0);
+    --warning: light-dark(#b26a00, #e0a43a);
+    --caution: light-dark(#cf3030, #ff7b72);
+
+    --syntax-comment: light-dark(#6a737d, #8b949e);
+    --syntax-keyword: light-dark(#cf222e, #ff7b72);
+    --syntax-string: light-dark(#0a3069, #a5d6ff);
+    --syntax-literal: light-dark(#0550ae, #79c0ff);
+    --syntax-function: light-dark(#8250df, #d2a8ff);
+    --syntax-name: light-dark(#953800, #ffa657);
+    --syntax-tag: light-dark(#116329, #7ee787);
+
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    --measure: 46rem;
+    --gutter: clamp(1rem, 4vw, 2.5rem);
+    --toc-width: 19rem;
+    --radius: 0.5rem;
+    --flow: 1.15em;
+  }
+
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+}
+
+@layer base {
+  html {
+    scroll-padding-block-start: 1.5rem;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+    line-height: 1.65;
+    overflow-wrap: break-word;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    line-height: 1.25;
+    font-weight: 650;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 1.5rem + 2.5vw, 2.75rem);
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 1.3rem + 1vw, 1.875rem);
+    letter-spacing: -0.015em;
+  }
+
+  h3 { font-size: 1.25em; }
+  h4 { font-size: 1.05em; }
+  h5, h6 { font-size: 1em; }
+
+  p { text-wrap: pretty; }
+
+  a {
+    color: var(--link);
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.2em;
+
+    &:hover { text-decoration-thickness: 0.12em; }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  code, pre, kbd {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    font-variant-ligatures: none;
+  }
+
+  :not(pre) > code {
+    padding: 0.15em 0.35em;
+    border-radius: 0.3em;
+    background: var(--bg-inset);
+    overflow-wrap: anywhere;
+  }
+
+  hr {
+    border: 0;
+    border-block-start: 1px solid var(--border);
+    margin-block: 2em;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--accent), transparent 70%);
+  }
+}
+
+@layer layout {
+  #header, #content, #footnotes, #footer {
+    max-inline-size: calc(var(--measure) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  #header { padding-block-start: clamp(1.5rem, 5vw, 3.5rem); }
+
+  #header > h1 {
+    padding-block-end: 0.4em;
+    border-block-end: 1px solid var(--border);
+  }
+
+  #header .details {
+    margin-block-start: 0.75em;
+    color: var(--text-muted);
+    font-size: 0.9em;
+  }
+
+  #content { padding-block-end: 3rem; }
+
+  #footnotes {
+    padding-block-end: 2rem;
+    color: var(--text-muted);
+    font-size: 0.9em;
+
+    & .footnote + .footnote { margin-block-start: 0.5em; }
+  }
+
+  #footer {
+    padding-block: 1.5rem 5rem;
+    border-block-start: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.85em;
+  }
+
+  /* Table of contents. In the document flow by default, which is also what a
+     reader without JavaScript gets on a small screen, so it's kept short there. */
+  #toc {
+    margin-block-start: 1.5rem;
+    font-size: 0.925em;
+    line-height: 1.4;
+
+    & ul { list-style: none; }
+    & ul ul { padding-inline-start: 1em; }
+    & li { margin-block: 0.45em; }
+
+    & a {
+      display: block;
+      color: var(--text);
+      text-decoration: none;
+
+      &:hover { color: var(--link); }
+    }
+
+    & ul ul a { color: var(--text-muted); }
+
+    & a[aria-current] {
+      color: var(--link);
+      font-weight: 600;
+    }
+
+    & code { font-size: 0.9em; }
+  }
+
+  #toctitle, #toctitle > * {
+    margin-block-end: 1em;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  @media (width < 60rem) {
+    #toc.toc2 {
+      max-block-size: 45vh;
+      overflow-y: auto;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+    }
+
+    /* With JavaScript the contents turn into a drawer opened from a button. */
+    .has-toc-drawer #toc.toc2 {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      max-block-size: none;
+      margin: 0;
+      padding: 1.5rem var(--gutter) 6rem;
+      border: 0;
+      border-radius: 0;
+      background: var(--bg);
+      overscroll-behavior: contain;
+      visibility: hidden;
+      translate: -100% 0;
+      transition: translate 0.2s ease, visibility 0.2s;
+
+      & li { margin-block: 0.75em; }
+    }
+
+    .has-toc-drawer.toc-open {
+      overflow: hidden;
+
+      & #toc.toc2 {
+        visibility: visible;
+        translate: 0 0;
+      }
+    }
+  }
+
+  @media (width >= 60rem) {
+    body.toc2 { padding-inline-start: var(--toc-width); }
+
+    #toc.toc2 {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: var(--toc-width);
+      margin: 0;
+      padding: 1.5rem 1.25rem 3rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-inline-end: 1px solid var(--border);
+      background: var(--bg-subtle);
+      scrollbar-width: thin;
+    }
+
+    body.toc2.toc-right {
+      padding-inline: 0 var(--toc-width);
+
+      & #toc.toc2 {
+        inset-inline: auto 0;
+        border-inline: 1px solid var(--border) none;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .has-toc-drawer #toc.toc2 { transition: none; }
+  }
+}
+
+@layer components {
+  /* Sections */
+  .sect1 {
+    margin-block-start: 3rem;
+    padding-block-start: 2.5rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  #content > .sect1:first-child,
+  #header + #content > .sect1:first-child {
+    border-block-start: 0;
+    padding-block-start: 0;
+    margin-block-start: 2rem;
+  }
+
+  .sect1 > h2 { margin-block-end: 1.25rem; }
+
+  .sect2 { margin-block-start: 2.5rem; }
+  .sect3, .sect4, .sect5 { margin-block-start: 1.75rem; }
+
+  .sectionbody > * + *,
+  .sect2 > * + *, .sect3 > * + *, .sect4 > * + *,
+  #preamble > .sectionbody > * + * {
+    margin-block-start: var(--flow);
+  }
+
+  /* Headings are links to themselves (sectlinks), so the separate anchor
+     element only shows a marker in the margin when there is room for it. */
+  :is(h2, h3, h4, h5, h6) {
+    position: relative;
+
+    & > a.link {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    & > a.anchor {
+      position: absolute;
+      inset-inline-end: 100%;
+      padding-inline-end: 0.3em;
+      color: var(--text-muted);
+      font-weight: 400;
+      text-decoration: none;
+      opacity: 0;
+
+      &::before { content: "#"; }
+    }
+
+    &:hover > a.anchor, & > a.anchor:focus-visible { opacity: 1; }
+  }
+
+  :is(h2, h3, h4, h5, h6):target > a.link {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 0.12em;
+    text-underline-offset: 0.25em;
+  }
+
+  /* Block titles */
+  .title {
+    margin-block-end: 0.4em;
+    color: var(--text-muted);
+    font-size: 0.9em;
+    font-weight: 600;
+  }
+
+  /* Lists */
+  .ulist > ul, .olist > ol { padding-inline-start: 1.5em; }
+
+  :is(.ulist, .olist) li + li { margin-block-start: 0.4em; }
+  :is(.ulist, .olist) li > * + * { margin-block-start: 0.4em; }
+  .ulist li::marker { color: var(--text-muted); }
+
+  .dlist dt {
+    margin-block-start: 0.75em;
+    font-weight: 650;
+  }
+
+  .dlist dd { margin-inline-start: 1.5em; }
+
+  /* Code blocks never wrap: the examples are about layout, and wrapping
+     destroys it. */
+  :is(.listingblock, .literalblock) pre {
+    padding: 0.9em 1.1em;
+    overflow-x: auto;
+    border-radius: var(--radius);
+    background: var(--bg-subtle);
+    line-height: 1.5;
+    white-space: pre;
+    overflow-wrap: normal;
+    tab-size: 2;
+    scrollbar-width: thin;
+
+    & code { font-size: inherit; }
+  }
+
+  /* Admonitions. Asciidoctor renders them as a two-cell table, which is
+     flattened into a labelled callout. */
+  .admonitionblock {
+    --tone: var(--note);
+
+    padding: 0.8em 1.1em;
+    border-inline-start: 0.25rem solid var(--tone);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: color-mix(in oklch, var(--tone), var(--bg) 92%);
+
+    &.tip { --tone: var(--tip); }
+    &.important { --tone: var(--important); }
+    &.warning { --tone: var(--warning); }
+    &.caution { --tone: var(--caution); }
+
+    & :is(table, tbody, tr, td) { display: block; }
+
+    & td.icon {
+      margin-block-end: 0.2em;
+      color: var(--tone);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+
+      & .title {
+        margin: 0;
+        color: inherit;
+        font-size: inherit;
+        font-weight: inherit;
+      }
+    }
+
+    & td.content > * + * { margin-block-start: 0.6em; }
+  }
+
+  /* Quotes */
+  .quoteblock {
+    padding-inline-start: 1.1em;
+    border-inline-start: 0.25rem solid var(--accent);
+
+    & blockquote {
+      font-size: 1.1em;
+      font-style: italic;
+
+      & > * + * { margin-block-start: 0.6em; }
+    }
+
+    & .attribution {
+      margin-block-start: 0.5em;
+      color: var(--text-muted);
+      font-size: 0.9em;
+    }
+
+    & cite { font-style: italic; }
+  }
+
+  /* Sidebars and examples */
+  .sidebarblock, .exampleblock > .content {
+    padding: 1em 1.2em;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .sidebarblock { background: var(--bg-subtle); }
+  .sidebarblock pre { background: var(--bg); }
+
+  :is(.sidebarblock, .exampleblock) > .content > * + * {
+    margin-block-start: 0.8em;
+  }
+
+  .sidebarblock > .content > .title {
+    color: var(--text);
+    font-size: 1.05em;
+  }
+
+  /* Tables. The frame-*, grid-* and width classes come from the table's
+     AsciiDoc attributes. */
+  table.tableblock {
+    border-collapse: collapse;
+    border: 0 solid var(--border);
+    font-size: 0.95em;
+
+    &.stretch { inline-size: 100%; }
+    &.fit-content { inline-size: auto; }
+    &.center { margin-inline: auto; }
+    &.right { margin-inline-start: auto; }
+
+    &.frame-all { border-width: 1px; }
+    &.frame-ends { border-block-width: 1px; }
+    &.frame-sides { border-inline-width: 1px; }
+
+    & :is(th, td) {
+      padding: 0.55em 0.9em;
+      border: 0 solid var(--border);
+      text-align: start;
+      vertical-align: top;
+    }
+
+    &:is(.grid-all, .grid-rows) :is(th, td) { border-block-end-width: 1px; }
+    &:is(.grid-all, .grid-rows) tbody > tr:last-child > :is(th, td) { border-block-end-width: 0; }
+    &:is(.grid-all, .grid-cols) :is(th, td):not(:last-child) { border-inline-end-width: 1px; }
+
+    & thead th {
+      background: var(--bg-subtle);
+      font-weight: 650;
+    }
+
+    & :is(th, td).halign-center { text-align: center; }
+    & :is(th, td).halign-right { text-align: end; }
+    & :is(th, td).valign-middle { vertical-align: middle; }
+    & :is(th, td).valign-bottom { vertical-align: bottom; }
+  }
+
+  /* Footnotes */
+  sup.footnote {
+    font-size: 0.75em;
+    line-height: 0;
+
+    & a { text-decoration: none; }
+  }
+
+  /* Controls added by the script in docinfo.html. */
+  .guide-controls {
+    position: fixed;
+    inset-block-end: 1rem;
+    inset-inline-end: 1rem;
+    z-index: 30;
+    display: flex;
+    gap: 0.5rem;
+
+    & button {
+      padding: 0.6em 1.1em;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg);
+      box-shadow: 0 2px 10px rgb(0 0 0 / 0.15);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+
+      &:hover { background: var(--bg-subtle); }
+    }
+
+    & .toc-toggle {
+      border-color: transparent;
+      background: var(--text);
+      color: var(--bg);
+
+      &:hover { background: var(--text); }
+    }
+
+    @media (width >= 60rem) {
+      & .toc-toggle { display: none; }
+    }
+  }
+}
+
+@layer print {
+  @media print {
+    :root { color-scheme: light; }
+
+    body.toc2 { padding: 0; }
+    #toc, .guide-controls { display: none; }
+
+    :is(.listingblock, .literalblock) pre {
+      white-space: pre-wrap;
+      border: 1px solid var(--border);
+    }
+
+    :is(h2, h3, h4), .listingblock, .admonitionblock, table { break-inside: avoid; }
+    :is(h2, h3, h4) { break-after: avoid; }
+  }
+}
+
+/*
+ * Syntax highlighting for Rouge. Asciidoctor embeds a Rouge theme after this
+ * stylesheet, and styles outside a layer always beat layered ones, so these
+ * rules stay unlayered and win on specificity instead.
+ */
+.listingblock pre.rouge,
+.listingblock pre.rouge :is(.w, .n, .p, .o, .err, .x) {
+  background: transparent;
+  color: var(--text);
+}
+
+.listingblock pre.rouge { background: var(--bg-subtle); }
+.sidebarblock .listingblock pre.rouge { background: var(--bg); }
+
+.listingblock pre.rouge :is(.c, .c1, .cm, .cs, .cd, .ch, .cpf) {
+  color: var(--syntax-comment);
+  font-style: italic;
+}
+
+.listingblock pre.rouge :is(.k, .kd, .kn, .kp, .kr, .kt, .kv, .kc, .ow, .cp) { color: var(--syntax-keyword); }
+.listingblock pre.rouge :is(.s, .s1, .s2, .sa, .sb, .sc, .sd, .dl, .se, .sh, .si, .sx, .sr) { color: var(--syntax-string); }
+.listingblock pre.rouge :is(.m, .mb, .mf, .mh, .mi, .mo, .mx, .il, .ss, .l, .ld) { color: var(--syntax-literal); }
+.listingblock pre.rouge :is(.nf, .fm, .nd, .ne) { color: var(--syntax-function); }
+.listingblock pre.rouge :is(.nb, .bp, .nc, .no, .nn, .nv, .vc, .vg, .vi, .vm) { color: var(--syntax-name); }
+.listingblock pre.rouge :is(.nt, .na, .nl) { color: var(--syntax-tag); }
+.listingblock pre.rouge :is(.gp, .go) { color: var(--text-muted); }
+.listingblock pre.rouge .gi { color: var(--tip); background: transparent; }
+.listingblock pre.rouge .gd { color: var(--caution); background: transparent; }
+.listingblock pre.rouge :is(.gh, .gu, .gs) { font-weight: 650; }
+.listingblock pre.rouge .ge { font-style: italic; }

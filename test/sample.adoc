@@ -1,0 +1,114 @@
+= Sample Style Guide
+:idprefix:
+:idseparator: -
+:sectanchors:
+:sectlinks:
+:source-highlighter: rouge
+
+== Introduction
+
+[quote, Officer Alex J. Murphy / RoboCop]
+____
+Role models are important.
+____
+
+A paragraph with a https://example.com[link], some `inline code`, *bold* and _emphasis_.
+It also has a footnote.footnote:[Footnotes end up at the bottom of the page.]
+
+NOTE: A note that mentions `code` and a https://example.com[link].
+
+TIP: A tip.
+
+IMPORTANT: Something important.
+
+WARNING: A warning.
+
+CAUTION: Be careful.
+
+=== Code [[code]]
+
+[source,ruby]
+----
+# bad - a long line that has to scroll instead of wrapping, so that the indentation of everything below it survives
+def some_method(first_argument, second_argument)
+  @value = first_argument.map { |x| x * 2 }.select(&:even?) + [1, 2.5, :symbol, "string", /regexp/, nil, true]
+end
+----
+
+[source,clojure]
+----
+;; good
+(defn foo [x]
+  (when (pos? x)
+    (str/join ", " [:a "b" 3])))
+----
+
+[source,console]
+----
+$ gem install rubocop
+----
+
+....
+A literal block.
+....
+
+=== Lists
+
+* First item
+* Second item with `code`
+** Nested item
+
+. Step one
+. Step two
+
+Term:: The definition of the term.
+Another term:: Another definition.
+
+==== A Deeper Heading
+
+Some text under a level four heading.
+
+=== Tables
+
+[options="autowidth", role=center, cols="m,m", frame=ends, grid=rows]
+|===
+| Namespace | Idiomatic Alias
+
+| clojure.string
+| str
+| clojure.java.io
+| io
+|===
+
+|===
+| Prefix | Example | Meaning
+
+| `is_`
+| `is_valid`
+| A predicate
+
+| `has_`
+| `has_children`
+| Another predicate
+|===
+
+=== Other Blocks
+
+.A sidebar
+****
+Sidebars hold an aside that doesn't belong in the main flow.
+
+[source,ruby]
+----
+puts 'code in a sidebar'
+----
+****
+
+.An example
+====
+An example block with a title.
+====
+
+== Another Section
+
+More text, to give the table of contents a second entry.
