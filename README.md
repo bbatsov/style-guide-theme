@@ -19,6 +19,22 @@ plain `README.adoc` that still renders fine on GitHub.
   self-contained HTML file.
 - Each guide sets one accent color and the rest of the palette follows.
 
+## Screenshots
+
+The Clojure style guide, in light and dark mode:
+
+<p>
+  <img src="screenshots/desktop-light.png" alt="The guide on a desktop in light mode" width="49%">
+  <img src="screenshots/desktop-dark.png" alt="The guide on a desktop in dark mode" width="49%">
+</p>
+
+And on a phone, with the table of contents closed and open:
+
+<p>
+  <img src="screenshots/mobile.png" alt="The guide on a phone" width="30%">
+  <img src="screenshots/mobile-contents.png" alt="The table of contents drawer on a phone" width="30%">
+</p>
+
 ## Usage
 
 ### GitHub Actions
