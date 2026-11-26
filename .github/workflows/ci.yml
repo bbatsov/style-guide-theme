@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    name: Build the sample guide
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lint the build script
+        run: shellcheck bin/build-guide
+      - uses: ./
+        with:
+          source: test/sample.adoc
+          strict: true
+      - name: Check the output
+        run: test -s _build/html/index.html

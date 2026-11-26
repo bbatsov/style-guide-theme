@@ -1,0 +1,42 @@
+name: Build style guide
+description: Builds a single-page AsciiDoc style guide with Asciidoctor and the shared style guide theme
+inputs:
+  source:
+    description: The AsciiDoc file to build
+    default: README.adoc
+  output:
+    description: Directory the site is written to
+    default: _build/html
+  accent:
+    description: The guide's accent color, as any CSS color
+    default: '#4f6fd0'
+  toclevels:
+    description: Depth of the table of contents
+    default: '2'
+  strict:
+    description: Fail the build on Asciidoctor warnings
+    default: 'false'
+  ruby-version:
+    description: Ruby version used to run Asciidoctor
+    default: ruby
+runs:
+  using: composite
+  steps:
+    - uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: ${{ inputs.ruby-version }}
+    - name: Install Asciidoctor and Rouge
+      shell: bash
+      run: gem install asciidoctor rouge
+    - name: Build the guide
+      shell: bash
+      env:
+        GUIDE_SOURCE: ${{ inputs.source }}
+        GUIDE_OUTPUT: ${{ inputs.output }}
+        GUIDE_ACCENT: ${{ inputs.accent }}
+        GUIDE_TOCLEVELS: ${{ inputs.toclevels }}
+        GUIDE_STRICT: ${{ inputs.strict }}
+      run: |
+        args=(--output "$GUIDE_OUTPUT" --accent "$GUIDE_ACCENT" --toclevels "$GUIDE_TOCLEVELS")
+        if [ "$GUIDE_STRICT" = true ]; then args+=(--strict); fi
+        "$GITHUB_ACTION_PATH/bin/build-guide" "${args[@]}" "$GUIDE_SOURCE"
